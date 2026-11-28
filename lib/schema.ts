@@ -244,8 +244,10 @@ export function industryServiceNode(
  * Product page (/products/<slug>): the product as software. Not schema.org
  * Product: Google's Product results need a price, reviews or a rating, and
  * these products have none public (demo on request), so Product markup would
- * only show as errors in Search Console. No offers, ratings or invented OS
- * claims; operatingSystem only where the page states it.
+ * only show as errors in Search Console. No offers or ratings.
+ * Google needs two of offers, aggregateRating, applicationCategory and
+ * operatingSystem; the last two are given, and operatingSystem matches the
+ * "Supported platforms" line on the page.
  */
 export function productSoftwareNode(product: ProductData): JsonLdNode {
   const path = `/products/${product.slug}`;
@@ -259,7 +261,7 @@ export function productSoftwareNode(product: ProductData): JsonLdNode {
     mainEntityOfPage: ref(pageId(path)),
     applicationCategory: product.applicationCategory,
     applicationSubCategory: product.applicationSubCategory,
-    ...(product.operatingSystem ? { operatingSystem: product.operatingSystem } : {}),
+    operatingSystem: product.operatingSystem,
     featureList: product.features,
     keywords: product.keywords,
     publisher: ref(ORG_ID),

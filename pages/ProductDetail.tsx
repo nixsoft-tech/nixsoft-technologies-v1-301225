@@ -149,6 +149,9 @@ const ProductDetail: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 text-sm text-slate-600">
+              <span className="font-semibold text-slate-900">Supported platforms:</span> {product.platforms}
+            </p>
           </div>
           <div>
             <h2 className="font-bold text-slate-900 mb-4 flex items-center uppercase text-sm tracking-wide">
