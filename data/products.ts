@@ -35,8 +35,13 @@ export interface ProductData {
    *  SoftwareApplication categories, e.g. "SecurityApplication". */
   applicationCategory: string;
   applicationSubCategory: string;
-  /** Only when the page itself says which systems it runs on. */
-  operatingSystem?: string;
+  /** Shown on the page under Deployment Options ("Supported platforms"). */
+  platforms: string;
+  /** Structured data: the same systems as `platforms`. With
+   *  applicationCategory it gives Google the two fields it requires
+   *  (offers, aggregateRating, applicationCategory, operatingSystem: two or
+   *  more), so the SoftwareApplication item is valid without a price or rating. */
+  operatingSystem: string;
 }
 
 export const PRODUCTS_DATA: ProductData[] = [
@@ -87,6 +92,8 @@ export const PRODUCTS_DATA: ProductData[] = [
     keywords: 'VulnGuard, vulnerability management platform, container and host vulnerability scanning, automated patch management tool, air-gapped vulnerability scanner, CVE scanning for Kubernetes',
     applicationCategory: 'SecurityApplication',
     applicationSubCategory: 'Vulnerability management',
+    platforms: 'All Linux distributions and container images',
+    operatingSystem: 'Linux',
   },
   {
     id: 'securebench',
@@ -135,6 +142,8 @@ export const PRODUCTS_DATA: ProductData[] = [
     keywords: 'SecureBench, CIS benchmark automation, CIS benchmark compliance tool, server hardening automation, configuration drift detection, CIS Level 1 and Level 2 hardening',
     applicationCategory: 'SecurityApplication',
     applicationSubCategory: 'CIS benchmark compliance and server hardening',
+    platforms: 'All Linux distributions and container images',
+    operatingSystem: 'Linux',
   },
   {
     id: 'nixops-ai',
@@ -183,7 +192,7 @@ export const PRODUCTS_DATA: ProductData[] = [
     keywords: 'NixOps AI Agents, AIOps platform, self-healing infrastructure, predictive anomaly detection agents, automated log analysis, cloud cost optimisation',
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'AIOps and self-healing infrastructure',
-    // Deployment options on the page: Linux daemon, Windows service, Kubernetes sidecar.
+    platforms: 'Linux, Windows and Kubernetes',
     operatingSystem: 'Linux, Windows',
   },
 ];
