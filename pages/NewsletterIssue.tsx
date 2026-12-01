@@ -79,7 +79,13 @@ const NewsletterIssue: React.FC = () => {
         datePublished={issue.datePublished}
         dateModified={issue.dateModified}
         mainEntityId={articleId(path)}
-        entities={[blogPostingNode(issue, undefined, path)]}
+        // Structured data shows the issue's share card (its title on the
+        // Nixsoft layout) when the build made one, like the link previews.
+        entities={[blogPostingNode(
+          issue.shareImage ? { ...issue, image: issue.shareImage, imageWidth: 1200, imageHeight: 630 } : issue,
+          undefined,
+          path
+        )]}
       />
       <link rel="alternate" type="application/rss+xml" title={NEWSLETTER_NAME} href="https://nixsoftech.in/newsletter/feed.xml" />
 
