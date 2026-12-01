@@ -110,8 +110,13 @@ export function splitByline(html: string): { author?: TeamMember; content: strin
   return author ? { author, content: html.slice(first[0].length) } : { content: html };
 }
 
+/** WordPress category slug of the monthly newsletter issues. */
+export const NEWSLETTER_CATEGORY = 'newsletter';
+
 export const mapWordPressPost = (wpPost: any): BlogPost => {
   const { author, content } = splitByline(wpPost.content.rendered);
+  const categories: any[] = wpPost._embedded?.['wp:term']?.[0] ?? [];
+  const newsletter = categories.some((c) => c?.slug === NEWSLETTER_CATEGORY);
   return {
     id: wpPost.id.toString(),
     slug: wpPost.slug,
@@ -129,7 +134,8 @@ export const mapWordPressPost = (wpPost: any): BlogPost => {
     }),
     datePublished: gmtToIso(wpPost.date_gmt),
     dateModified: gmtToIso(wpPost.modified_gmt),
-    category: wpPost._embedded?.['wp:term']?.[0]?.[0]?.name || 'Technology',
+    category: newsletter ? 'Newsletter' : categories[0]?.name || 'Technology',
+    ...(newsletter && { newsletter: true }),
     image: wpPost._embedded?.['wp:featuredmedia']?.[0]?.source_url || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1000',
     imageWidth: wpPost._embedded?.['wp:featuredmedia']?.[0]?.media_details?.width,
     imageHeight: wpPost._embedded?.['wp:featuredmedia']?.[0]?.media_details?.height,

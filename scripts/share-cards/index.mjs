@@ -59,7 +59,7 @@ const arrow = h('svg', { marginLeft: 12 }, [
   h('path', undefined, undefined, { d: 'M2 12h18M13 5l7 7-7 7', stroke: ORANGE, 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
 ], { width: 26, height: 26, viewBox: '0 0 22 24' });
 
-function card({ title, badge, author }) {
+function card({ title, badge, author, site }) {
   return h('div', {
     width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex', flexDirection: 'column',
     backgroundColor: '#ffffff', fontFamily: 'Poppins',
@@ -83,7 +83,7 @@ function card({ title, badge, author }) {
       // Author and where to read it
       h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 26, fontWeight: 500 }, [
         h('div', { display: 'flex', color: MUTED }, author ? `By ${author}` : 'Nixsoft Technologies'),
-        h('div', { display: 'flex', alignItems: 'center', color: ORANGE, fontWeight: 700 }, ['nixsoftech.in/blog', arrow]),
+        h('div', { display: 'flex', alignItems: 'center', color: ORANGE, fontWeight: 700 }, [site, arrow]),
       ]),
     ]),
     // Brand bar, as on og-image.png
@@ -95,8 +95,8 @@ function card({ title, badge, author }) {
 }
 
 /** PNG bytes of a post's share card. */
-export async function renderShareCard({ title, category, readTime, author }) {
-  const svg = await satori(card({ title, badge: badgeText(category, readTime), author }), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts: FONTS });
+export async function renderShareCard({ title, category, readTime, author, site = 'nixsoftech.in/blog' }) {
+  const svg = await satori(card({ title, badge: badgeText(category, readTime), author, site }), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts: FONTS });
   return new Resvg(svg, { fitTo: { mode: 'width', value: CARD_WIDTH } }).render().asPng();
 }
 
@@ -112,7 +112,11 @@ export async function writeShareCards(posts, dist) {
   for (const post of posts) {
     // The author line names a person only for posts with a director's byline
     // (otherwise WordPress's account name, "Nixsoft Team").
-    const fields = { title: post.title, category: post.category, readTime: post.readTime, author: post.authorId ? post.author : undefined };
+    const fields = {
+      title: post.title, category: post.category, readTime: post.readTime, author: post.authorId ? post.author : undefined,
+      // Newsletter issues point readers to the newsletter, posts to the blog.
+      site: post.newsletter ? 'nixsoftech.in/newsletter' : 'nixsoftech.in/blog',
+    };
     const png = await renderShareCard(fields);
     fs.writeFileSync(path.join(dir, `${post.slug}.png`), png);
     const v = crypto.createHash('sha256').update(png).digest('hex').slice(0, 8);

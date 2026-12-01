@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, Navigate } from 'react-router-dom';
 import { Calendar, Clock, ChevronLeft, Share2 } from 'lucide-react';
 import ShareButtons from '../components/ShareButtons';
 import { relatedServices } from '../lib/relatedServices';
 import { getBlogPostBySlug, peekBlogPost } from '../services/blogService';
 import { sanitizeHtml } from '../services/sanitize';
+import { lazyImages } from '../lib/articleHtml';
 import { BLOG_REVIEWER_ID, getTeamMember, teamPath } from '../data/team';
 import { personId, personNode } from '../lib/schema';
 import { BlogPost as BlogPostType } from '../types';
@@ -16,10 +17,6 @@ import { absUrl, blogPostingNode, articleId } from '../lib/schema';
 const REVIEWER = getTeamMember(BLOG_REVIEWER_ID)!;
 
 const SIZED_IMAGE = /-\d+x\d+(\.(?:jpe?g|png|gif|webp))$/i;
-
-/** Add loading="lazy" decoding="async" to <img> tags that don't set loading. */
-const lazyImages = (html: string): string =>
-  html.replace(/<img\b(?![^>]*\sloading=)/gi, '<img loading="lazy" decoding="async"');
 
 /** Swap a missing resized WordPress image ("photo-750x510.jpg") for its original. */
 function restoreOriginalImage(img: HTMLImageElement) {
@@ -90,6 +87,8 @@ const BlogPost: React.FC = () => {
 
   if (notFound) return <NotFound />;
   if (!post) return null;
+  // Newsletter issues live under /newsletter (old or shared /blog links).
+  if (post.newsletter) return <Navigate to={`/newsletter/${post.slug}`} replace />;
 
   // A director named in the post's byline (services/blogService.ts splitByline);
   // otherwise the post is by "Nixsoft Team".

@@ -20,8 +20,8 @@ import { INDUSTRIES_DATA } from './data/industries';
 import { TEAM, teamPath, BLOG_REVIEWER_ID } from './data/team';
 
 /**
- * Every indexable page except blog posts (those come from WordPress at build
- * time), in sitemap order. Built from the same data the pages render, so a
+ * Every indexable page except blog posts and newsletter issues (those come
+ * from WordPress at build time), in sitemap order. Built from the same data the pages render, so a
  * new service, solution, product or industry is listed automatically.
  * Add a route here when you add a new standalone page.
  */
@@ -40,6 +40,7 @@ export function staticRoutes(): string[] {
     ...INDUSTRIES_DATA.map((i) => `/industries/${i.slug}`),
     '/clients',
     '/blog',
+    '/newsletter',
     '/contact',
     '/privacy-policy',
     '/terms-and-conditions',

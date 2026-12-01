@@ -40,6 +40,8 @@ const About = lazyPage(() => import('./pages/About'));
 const Clients = lazyPage(() => import('./pages/Clients'));
 const Blog = lazyPage(() => import('./pages/Blog'));
 const BlogPost = lazyPage(() => import('./pages/BlogPost'));
+const Newsletter = lazyPage(() => import('./pages/Newsletter'));
+const NewsletterIssue = lazyPage(() => import('./pages/NewsletterIssue'));
 const Admin = lazyPage(() => import('./pages/Admin'));
 const PrivacyPolicy = lazyPage(() => import('./pages/PrivacyPolicy'));
 const Terms = lazyPage(() => import('./pages/Terms'));
@@ -90,6 +92,8 @@ export const AppShell: React.FC = () => {
               <Route path="/about" element={<About />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="/newsletter" element={<Newsletter />} />
+              <Route path="/newsletter/:slug" element={<NewsletterIssue />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
