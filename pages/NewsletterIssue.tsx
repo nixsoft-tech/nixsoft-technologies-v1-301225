@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight, Calendar, ChevronLeft, Clock } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButtons from '../components/ShareButtons';
+import NewsletterSignup from '../components/NewsletterSignup';
 import NotFound from './NotFound';
 import { NEWSLETTER_FALLBACK_IMAGE, getBlogPostBySlug, getBlogPosts, peekBlogPost, peekBlogPosts } from '../services/blogService';
 import { sanitizeHtml } from '../services/sanitize';
@@ -153,6 +154,8 @@ const NewsletterIssue: React.FC = () => {
           )}
 
           {parts.sections && <div className={`${PROSE} mt-4`} dangerouslySetInnerHTML={{ __html: parts.sections }} />}
+
+          <NewsletterSignup source="newsletter-issue" card />
 
           {/* Our products */}
           <section className="mt-16">

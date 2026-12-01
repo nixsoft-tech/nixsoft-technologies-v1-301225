@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Newspaper, Rss } from 'lucide-react';
 import SEO from '../components/SEO';
+import NewsletterSignup from '../components/NewsletterSignup';
 import { getBlogPosts, peekBlogPosts } from '../services/blogService';
 import { itemListNode, listId } from '../lib/schema';
 import { NEWSLETTER_NAME, issueNumber, newsletterIssues } from '../lib/newsletter';
@@ -59,9 +60,14 @@ const Newsletter: React.FC = () => {
               Each month: our latest articles, a note from our directors, a client story, product updates and the
               open-source news worth your time.
             </p>
-            <a href="/newsletter/feed.xml" className="inline-flex items-center mt-6 text-nixGreen font-semibold hover:text-white transition-colors">
-              <Rss size={16} className="mr-2" aria-hidden="true" /> Follow by RSS
-            </a>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 mt-6">
+              <a href="#subscribe" className="inline-flex items-center bg-nixGreen text-nixBlue font-bold px-6 py-3 rounded-xl hover:bg-green-400 transition-colors">
+                Subscribe <ArrowRight size={16} className="ml-1" aria-hidden="true" />
+              </a>
+              <a href="/newsletter/feed.xml" className="inline-flex items-center text-nixGreen font-semibold hover:text-white transition-colors">
+                <Rss size={16} className="mr-2" aria-hidden="true" /> Follow by RSS
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -103,6 +109,8 @@ const Newsletter: React.FC = () => {
           )}
         </div>
       </section>
+
+      <NewsletterSignup source="newsletter" />
     </div>
   );
 };

@@ -5,7 +5,7 @@ import { getBlogPosts, peekBlogPosts } from '../services/blogService';
 import { itemListNode, listId } from '../lib/schema';
 import { BlogPost } from '../types';
 import SEO from '../components/SEO';
-import BlogSubscribe from '../components/BlogSubscribe';
+import NewsletterSignup from '../components/NewsletterSignup';
 import { getTeamMember } from '../data/team';
 import { blogArticles, NEWSLETTER_NAME } from '../lib/newsletter';
 
@@ -143,8 +143,8 @@ const Blog: React.FC = () => {
         </div>
       </section>
 
-      {/* Get new articles by email */}
-      <BlogSubscribe />
+      {/* Newsletter sign-up (replaced the "new articles by email" box) */}
+      <NewsletterSignup source="blog" />
     </div>
   );
 };
