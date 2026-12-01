@@ -115,7 +115,8 @@ export const NEWSLETTER_CATEGORY = 'newsletter';
 
 // A newsletter issue with no featured image uses the site's branded share
 // image (1200x630), not the stock photo blog posts fall back to.
-const BRAND_IMAGE = { image: 'https://nixsoftech.in/og-image.png?v=2', imageWidth: 1200, imageHeight: 630 };
+export const NEWSLETTER_FALLBACK_IMAGE = 'https://nixsoftech.in/og-image.png?v=2';
+const BRAND_IMAGE = { image: NEWSLETTER_FALLBACK_IMAGE, imageWidth: 1200, imageHeight: 630 };
 
 export const mapWordPressPost = (wpPost: any): BlogPost => {
   const { author, content } = splitByline(wpPost.content.rendered);
