@@ -113,10 +113,15 @@ export function splitByline(html: string): { author?: TeamMember; content: strin
 /** WordPress category slug of the monthly newsletter issues. */
 export const NEWSLETTER_CATEGORY = 'newsletter';
 
+// A newsletter issue with no featured image uses the site's branded share
+// image (1200x630), not the stock photo blog posts fall back to.
+const BRAND_IMAGE = { image: 'https://nixsoftech.in/og-image.png?v=2', imageWidth: 1200, imageHeight: 630 };
+
 export const mapWordPressPost = (wpPost: any): BlogPost => {
   const { author, content } = splitByline(wpPost.content.rendered);
   const categories: any[] = wpPost._embedded?.['wp:term']?.[0] ?? [];
   const newsletter = categories.some((c) => c?.slug === NEWSLETTER_CATEGORY);
+  const media = wpPost._embedded?.['wp:featuredmedia']?.[0];
   return {
     id: wpPost.id.toString(),
     slug: wpPost.slug,
@@ -140,6 +145,7 @@ export const mapWordPressPost = (wpPost: any): BlogPost => {
     imageWidth: wpPost._embedded?.['wp:featuredmedia']?.[0]?.media_details?.width,
     imageHeight: wpPost._embedded?.['wp:featuredmedia']?.[0]?.media_details?.height,
     imageSrcSet: featuredSrcSet(wpPost._embedded?.['wp:featuredmedia']?.[0]),
+    ...(newsletter && !media?.source_url && BRAND_IMAGE),
     wordCount: htmlToText(content).split(/\s+/).filter(Boolean).length,
     readTime: `${Math.ceil(content.split(' ').length / 200)} min read`
   };
