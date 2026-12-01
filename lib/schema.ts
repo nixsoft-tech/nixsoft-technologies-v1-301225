@@ -310,7 +310,8 @@ export function personNode(member: TeamMember): JsonLdNode {
  * either under "Articles"). Properties follow Google's Article guidelines:
  * headline, image with size, dates, author and publisher. Author and publisher
  * reference the Organization / Person defined once in the same @graph, so the
- * page declares each entity only once.
+ * page declares each entity only once. A newsletter issue passes its own
+ * path (/newsletter/<slug>).
  */
 export function blogPostingNode(post: {
   slug: string;
@@ -324,8 +325,7 @@ export function blogPostingNode(post: {
   category?: string;
   datePublished?: string;
   dateModified?: string;
-}, author?: TeamMember): JsonLdNode {
-  const path = `/blog/${post.slug}`;
+}, author?: TeamMember, path = `/blog/${post.slug}`): JsonLdNode {
   return {
     '@type': ['Article', 'BlogPosting'],
     '@id': articleId(path),

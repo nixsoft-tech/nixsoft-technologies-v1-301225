@@ -7,17 +7,19 @@ import { BlogPost } from '../types';
 import SEO from '../components/SEO';
 import BlogSubscribe from '../components/BlogSubscribe';
 import { getTeamMember } from '../data/team';
+import { blogArticles, NEWSLETTER_NAME } from '../lib/newsletter';
 
 const Blog: React.FC = () => {
   // Prerendered pages start with the posts already in the cache.
-  const [posts, setPosts] = useState<BlogPost[]>(() => peekBlogPosts() ?? []);
+  // Newsletter issues are listed under /newsletter, not here.
+  const [posts, setPosts] = useState<BlogPost[]>(() => blogArticles(peekBlogPosts() ?? []));
   const [loading, setLoading] = useState(() => !peekBlogPosts());
 
   useEffect(() => {
     if (peekBlogPosts()) return;
     const fetchPosts = async () => {
       const data = await getBlogPosts();
-      setPosts(data);
+      setPosts(blogArticles(data));
       setLoading(false);
     };
     fetchPosts();
@@ -51,6 +53,9 @@ const Blog: React.FC = () => {
             <p className="text-xl text-blue-100 leading-relaxed">
               Deep dives into DevOps, cloud native engineering, and the future of self-healing infrastructure.
             </p>
+            <Link to="/newsletter" className="inline-flex items-center mt-6 text-nixGreen font-semibold hover:text-white transition-colors">
+              Read the {NEWSLETTER_NAME} <ArrowRight size={16} className="ml-1" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

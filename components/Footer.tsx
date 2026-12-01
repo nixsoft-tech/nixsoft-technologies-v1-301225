@@ -66,6 +66,7 @@ const Footer: React.FC = () => {
               <li><Link to="/about" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link to="/clients" className="hover:text-white transition-colors">Clients</Link></li>
               <li><Link to="/products" className="hover:text-white transition-colors">Products</Link></li>
+              <li><Link to="/newsletter" className="hover:text-white transition-colors">Newsletter</Link></li>
             </ul>
           </div>
 

@@ -128,4 +128,7 @@ export interface BlogPost {
   /** Words in the article body (for Article structured data). */
   wordCount?: number;
   readTime: string;
+  /** In WordPress's "Newsletter" category: a monthly newsletter issue, shown
+   *  at /newsletter/<slug> instead of on the blog (lib/newsletter.ts). */
+  newsletter?: boolean;
 }

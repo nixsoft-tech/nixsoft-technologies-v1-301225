@@ -18,11 +18,14 @@
  *                                     not prerendered (nginx @app, 404s)
  *   dist/feed.xml                     RSS 2.0 feed of the blog posts (newest
  *                                     first), linked from every page
+ *   dist/newsletter/feed.xml          RSS feed of the newsletter issues
  *   dist/sitemap.xml                  generated from the pages written: each
  *                                     URL with the images it shows
  *                                     (<image:loc>), and <lastmod> only where
  *                                     the date is real (WordPress's modified
  *                                     date for posts and the blog index)
+ * Posts in WordPress's "Newsletter" category are newsletter issues
+ * (/newsletter/<slug>, lib/newsletter.ts); the rest are blog articles.
  * Blog posts come from the WordPress API at build time
  * (VITE_WORDPRESS_API_URL). If it is unreachable, blog pages are skipped and
  * fall back to the app shell; every other page must render or the build fails.
@@ -93,11 +96,17 @@ if (posts) {
   }
 }
 
-// Pages to render: the site's pages, with the blog posts right after /blog.
-const statics = staticRoutes();
-const postRoutes = (posts ?? []).map((p) => `/blog/${p.slug}`);
-const blogAt = statics.indexOf('/blog');
-const routes = [...statics.slice(0, blogAt + 1), ...postRoutes, ...statics.slice(blogAt + 1)];
+// Blog articles and newsletter issues (WordPress "Newsletter" category).
+const articles = posts?.filter((p) => !p.newsletter) ?? [];
+const issues = posts?.filter((p) => p.newsletter) ?? [];
+const postPath = (p) => `${p.newsletter ? '/newsletter' : '/blog'}/${p.slug}`;
+
+// Pages to render: the site's pages, with the posts right after /blog and
+// the issues right after /newsletter.
+const routes = staticRoutes().flatMap((r) =>
+  r === '/blog' ? [r, ...articles.map(postPath)] : r === '/newsletter' ? [r, ...issues.map(postPath)] : [r]
+);
+const isPostRoute = (r) => r === '/blog' || r.startsWith('/blog/') || r === '/newsletter' || r.startsWith('/newsletter/');
 
 // ---- Sitemap helpers -------------------------------------------------------
 // Images listed in the sitemap: content images on our own hosts. Logos and
@@ -167,6 +176,8 @@ const PAGE_MODULES = [
   [/^\/clients$/, 'pages/Clients.tsx'],
   [/^\/blog$/, 'pages/Blog.tsx'],
   [/^\/blog\//, 'pages/BlogPost.tsx'],
+  [/^\/newsletter$/, 'pages/Newsletter.tsx'],
+  [/^\/newsletter\//, 'pages/NewsletterIssue.tsx'],
   [/^\/contact$/, 'pages/Contact.tsx'],
   [/^\/privacy-policy$/, 'pages/PrivacyPolicy.tsx'],
   [/^\/terms-and-conditions$/, 'pages/Terms.tsx'],
@@ -214,24 +225,28 @@ function page(html, blogSeed, chunks = []) {
   return out;
 }
 
+// List pages need the cards, not every article body.
+const cards = posts?.map(({ content, ...card }) => ({ ...card, content: '' }));
+
 let written = 0;
 const skipped = [];
 for (const route of routes) {
   let seed;
-  if (route === '/blog' || route.startsWith('/blog/')) {
+  if (isPostRoute(route)) {
     if (!posts) { skipped.push(route); continue; }
-    if (route === '/blog') {
-      // The list page needs the cards, not every article body.
-      seed = { posts: posts.map(({ content, ...card }) => ({ ...card, content: '' })) };
+    if (route === '/blog' || route === '/newsletter') {
+      seed = { posts: cards };
     } else {
-      const post = posts.find((p) => `/blog/${p.slug}` === route);
+      const post = posts.find((p) => postPath(p) === route);
       if (!post) { skipped.push(route); continue; }
-      seed = { post };
+      // An issue also lists the articles published since the previous issue
+      // and shows its issue number: both need the post list.
+      seed = post.newsletter ? { post, posts: cards } : { post };
     }
     seedBlogCache(seed);
   } else if (route === REVIEWER_PROFILE && posts) {
     // The blog reviewer's profile lists the posts he reviewed (cards only).
-    seed = { posts: posts.map(({ content, ...card }) => ({ ...card, content: '' })) };
+    seed = { posts: cards };
     seedBlogCache(seed);
   }
 
@@ -246,11 +261,17 @@ for (const route of routes) {
   fs.writeFileSync(file, page(html, seed, pageChunks(route)));
   written++;
 
+  // A noindex page (e.g. /newsletter before the first issue) stays out of the sitemap.
+  if (/<meta name="robots" content="noindex/.test(html)) continue;
+
   // lastmod only where it's real: a post's WordPress "modified" date, and
-  // for /blog the latest of them. Other pages get none rather than a guess.
+  // for /blog and /newsletter the latest of theirs. Other pages get none
+  // rather than a guess.
+  const latestModified = (list) => isoDate(list.map((p) => p.dateModified ?? '').sort().at(-1));
   let lastmod;
   if (seed?.post) lastmod = isoDate(seed.post.dateModified);
-  else if (route === '/blog' && posts) lastmod = isoDate(posts.map((p) => p.dateModified ?? '').sort().at(-1));
+  else if (route === '/blog' && posts) lastmod = latestModified(articles);
+  else if (route === '/newsletter' && issues.length) lastmod = latestModified(issues);
   sitemapEntries.push({ loc: route === '/' ? `${SITE}/` : `${SITE}${route}`, lastmod, images: pageImages(html) });
 }
 
@@ -276,32 +297,32 @@ fs.rmSync(path.join(dist, '.vite'), { recursive: true, force: true });
 const imageCount = sitemapEntries.reduce((n, e) => n + e.images.length, 0);
 console.log(`prerender: sitemap.xml with ${sitemapEntries.length} URLs and ${imageCount} images`);
 
-// ---- Write the RSS feed ------------------------------------------------------
+// ---- Write the RSS feeds -----------------------------------------------------
 // Links point at nixsoftech.in (WordPress's own feed lists blog.nixsoftech.in).
 // Each item carries its featured image (media:content) for feed readers and
-// Google's "Follow".
-if (posts && posts.length) {
+// Google's "Follow". /feed.xml: blog articles; /newsletter/feed.xml: issues.
+function writeFeed(file, { title, link: home, description, items }) {
   const rfc822 = (iso) => new Date(iso).toUTCString();
-  const newest = [...posts].sort((a, b) => String(b.datePublished).localeCompare(String(a.datePublished)));
-  const latest = posts.map((p) => p.dateModified ?? p.datePublished ?? '').sort().at(-1);
+  const newest = [...items].sort((a, b) => String(b.datePublished).localeCompare(String(a.datePublished)));
+  const latest = items.map((p) => p.dateModified ?? p.datePublished ?? '').sort().at(-1);
   const rss = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<!-- Generated by scripts/prerender.mjs at build time. Do not edit. -->',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">',
     '  <channel>',
-    '    <title>Nixsoft Technologies Blog</title>',
-    `    <link>${SITE}/blog</link>`,
-    `    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />`,
-    '    <description>Practical guides on DevOps, cloud, security testing and IT infrastructure from Nixsoft Technologies, Mumbai.</description>',
+    `    <title>${xmlEscape(title)}</title>`,
+    `    <link>${home}</link>`,
+    `    <atom:link href="${SITE}/${file}" rel="self" type="application/rss+xml" />`,
+    `    <description>${xmlEscape(description)}</description>`,
     '    <language>en-in</language>',
     ...(latest ? [`    <lastBuildDate>${rfc822(latest)}</lastBuildDate>`] : []),
     '    <image>',
     `      <url>${SITE}/logo.png?v=2</url>`,
-    '      <title>Nixsoft Technologies Blog</title>',
-    `      <link>${SITE}/blog</link>`,
+    `      <title>${xmlEscape(title)}</title>`,
+    `      <link>${home}</link>`,
     '    </image>',
     ...newest.map((p) => {
-      const link = `${SITE}/blog/${p.slug}`;
+      const link = `${SITE}${postPath(p)}`;
       return [
         '    <item>',
         `      <title>${xmlEscape(p.title)}</title>`,
@@ -320,10 +341,27 @@ if (posts && posts.length) {
     '</rss>',
     '',
   ].join('\n');
-  fs.writeFileSync(path.join(dist, 'feed.xml'), rss);
-  console.log(`prerender: feed.xml with ${posts.length} posts`);
+  fs.mkdirSync(path.dirname(path.join(dist, file)), { recursive: true });
+  fs.writeFileSync(path.join(dist, file), rss);
+  console.log(`prerender: ${file} with ${items.length} items`);
+}
+
+if (posts) {
+  writeFeed('feed.xml', {
+    title: 'Nixsoft Technologies Blog',
+    link: `${SITE}/blog`,
+    description: 'Practical guides on DevOps, cloud, security testing and IT infrastructure from Nixsoft Technologies, Mumbai.',
+    items: articles,
+  });
+  // Written even before the first issue, so the RSS link on /newsletter works.
+  writeFeed('newsletter/feed.xml', {
+    title: 'Nixsoft Monthly Newsletter',
+    link: `${SITE}/newsletter`,
+    description: "Monthly newsletter from Nixsoft Technologies: new articles, a director's note, a client story, product updates and open-source news.",
+    items: issues,
+  });
 } else {
-  console.warn('prerender: no posts, feed.xml not written');
+  console.warn('prerender: no posts, feeds not written');
 }
 
 console.log(`prerender: ${written} pages written${skipped.length ? `, ${skipped.length} skipped (${skipped.join(', ')})` : ''} in ${((Date.now() - started) / 1000).toFixed(1)}s`);

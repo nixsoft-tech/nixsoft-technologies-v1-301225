@@ -7,6 +7,7 @@ import { TEAM, BLOG_REVIEWER_ID, getTeamMember, teamPath } from '../data/team';
 import { absUrl, itemListNode, personId, personNode } from '../lib/schema';
 import { getBlogPosts, peekBlogPosts } from '../services/blogService';
 import type { BlogPost } from '../types';
+import { blogArticles } from '../lib/newsletter';
 
 /**
  * A director's profile page (/team/<id>): photo, role, bio, focus areas and
@@ -36,7 +37,7 @@ const TeamMember: React.FC = () => {
   const firstName = member.name.split(' ')[0];
   const others = TEAM.filter((m) => m.id !== member.id);
   const linkedIn = member.sameAs?.filter((u) => u.includes('linkedin.com')) ?? [];
-  const reviewed = isReviewer ? posts : [];
+  const reviewed = isReviewer ? blogArticles(posts) : [];
 
   return (
     <div className="flex flex-col">
