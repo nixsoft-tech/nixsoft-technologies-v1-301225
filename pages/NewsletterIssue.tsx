@@ -4,7 +4,7 @@ import { ArrowRight, Calendar, ChevronLeft, Clock } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButtons from '../components/ShareButtons';
 import NotFound from './NotFound';
-import { getBlogPostBySlug, getBlogPosts, peekBlogPost, peekBlogPosts } from '../services/blogService';
+import { NEWSLETTER_FALLBACK_IMAGE, getBlogPostBySlug, getBlogPosts, peekBlogPost, peekBlogPosts } from '../services/blogService';
 import { sanitizeHtml } from '../services/sanitize';
 import { lazyImages } from '../lib/articleHtml';
 import { absUrl, articleId, blogPostingNode } from '../lib/schema';
@@ -59,6 +59,8 @@ const NewsletterIssue: React.FC = () => {
   const path = `/newsletter/${issue.slug}`;
   const number = issueNumber(issue, posts);
   const articles = issueArticles(issue, posts);
+  // The issue's own featured image (WordPress), if the editor set one.
+  const hasHero = issue.image !== NEWSLETTER_FALLBACK_IMAGE;
 
   return (
     <div className="pt-24 min-h-screen bg-white">
@@ -79,10 +81,10 @@ const NewsletterIssue: React.FC = () => {
         datePublished={issue.datePublished}
         dateModified={issue.dateModified}
         mainEntityId={articleId(path)}
-        // Structured data shows the issue's share card (its title on the
-        // Nixsoft layout) when the build made one, like the link previews.
+        // Structured data shows the issue's featured image; without one, its
+        // share card (title on the Nixsoft layout), like the link previews.
         entities={[blogPostingNode(
-          issue.shareImage ? { ...issue, image: issue.shareImage, imageWidth: 1200, imageHeight: 630 } : issue,
+          !hasHero && issue.shareImage ? { ...issue, image: issue.shareImage, imageWidth: 1200, imageHeight: 630 } : issue,
           undefined,
           path
         )]}
@@ -108,6 +110,22 @@ const NewsletterIssue: React.FC = () => {
 
       <main className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0">
+          {hasHero && (
+            // The page's Largest Contentful Paint: high priority, and a
+            // WordPress-sized copy for the screen instead of the original.
+            <div className="aspect-video mb-10 rounded-3xl overflow-hidden shadow-2xl">
+              <img
+                src={issue.image}
+                srcSet={issue.imageSrcSet}
+                sizes="(min-width: 896px) 832px, calc(100vw - 32px)"
+                alt={issue.title}
+                width={issue.imageWidth}
+                height={issue.imageHeight}
+                fetchPriority="high"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
           {parts.intro && <div className={PROSE} dangerouslySetInnerHTML={{ __html: parts.intro }} />}
 
           {articles.length > 0 && (
