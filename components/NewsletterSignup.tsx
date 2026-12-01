@@ -114,9 +114,10 @@ const NewsletterSignup: React.FC<{ source: Source; card?: boolean }> = ({ source
           {error && <p role="alert" className="text-white bg-red-600/80 rounded-lg text-sm mt-3 px-3 py-2 text-center">{error}</p>}
         </form>
       )}
-      <p className="text-xs text-blue-200 mt-5 text-center">
+      <p className="text-sm text-blue-100 mt-5 text-center leading-relaxed">
         One email a month, no spam. Unsubscribe any time by replying to any issue email. See our{' '}
-        <Link to="/privacy-policy" className="underline hover:text-white">privacy policy</Link>.
+        {/* Inline padding enlarges the tap area without moving the text. */}
+        <Link to="/privacy-policy" className="underline underline-offset-2 hover:text-white py-2">privacy policy</Link>.
       </p>
     </div>
   );
