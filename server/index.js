@@ -8,6 +8,7 @@ require('dotenv').config();
 const { generateReply, configuredProviders } = require('./ai');
 const nixbot = require('./nixbot');
 const formguard = require('./formguard');
+const newsletter = require('./newsletter');
 
 const app = express();
 const PORT = 5000;
@@ -485,9 +486,9 @@ app.post('/api/contact', async (req, res) => {
   });
 });
 
-// Email-only forms: the homepage "work email" lead form, and the blog page's
-// "get new articles by email" box (source: 'blog'). There is no mailing list
-// yet: blog sign-ups reach sales@ to be added by hand.
+// Email-only forms: the homepage "work email" lead form. Source 'blog' was the
+// blog page's "get new articles by email" box, replaced by the newsletter
+// sign-up (/api/newsletter) in Dec 2026; kept for pages cached before that.
 const LEAD_SOURCES = {
   homepage: {
     subject: (email) => `New lead from the homepage: ${email}`,
@@ -516,6 +517,57 @@ app.post('/api/lead', async (req, res) => {
   const form = LEAD_SOURCES[source];
   await sendFormEmail(res, { subject: form.subject(email), text: form.text(email), replyTo: email });
 });
+
+// ─── Newsletter sign-up (see newsletter.js) ───────────────────────────────────
+// Saves the sign-up to this month's CSV file (no email per sign-up). The
+// month's file is emailed to sales@ on the 1st of the next month.
+function validateSignup({ name, email, company }) {
+  const errors = [];
+  if (typeof name !== 'string' || name.trim().length < 2 || name.length > 100) errors.push('Invalid name');
+  if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Invalid email');
+  if (company !== undefined && company !== '' && (typeof company !== 'string' || company.length > 200)) errors.push('Invalid company');
+  return errors;
+}
+const SIGNUP_SOURCES = new Set(['newsletter', 'newsletter-issue', 'blog']);
+
+app.post('/api/newsletter', async (req, res) => {
+  const body = req.body || {};
+  const errors = validateSignup(body);
+  if (errors.length > 0) {
+    return res.status(400).json({ error: 'Validation failed', details: errors });
+  }
+  if (formguard.isHoneypotFilled(body)) return res.status(200).json({ success: true });
+  if (!(await formguard.verifyPuzzle(body.altcha))) {
+    return res.status(403).json({ error: 'Verification failed', code: 'PUZZLE' });
+  }
+  const limit = formguard.emailLimiter.check(req.ip);
+  if (!limit.ok) {
+    res.set('Retry-After', String(limit.retryAfterSec));
+    return res.status(429).json({ error: 'Too many requests', code: 'RATE_LIMIT' });
+  }
+  const line = formguard.singleLine;
+  try {
+    // Already signed up this month: same reply, so the form doesn't reveal
+    // whether an address is on the list.
+    await newsletter.addSubscriber({
+      name: line(body.name),
+      email: line(body.email),
+      company: body.company ? line(body.company) : '',
+      source: SIGNUP_SOURCES.has(body.source) ? body.source : 'newsletter',
+    });
+    res.status(200).json({ success: true });
+  } catch (err) {
+    console.error('Newsletter sign-up error:', err);
+    res.status(500).json({ error: 'Could not save the sign-up' });
+  }
+});
+
+if (require.main === module) {
+  newsletter.startReportSchedule(() => app.locals.transporter, {
+    from: `"Nixsoft Website" <${MAIL_FROM}>`,
+    ...(SES_REGION && SES_CONFIGURATION_SET && { ses: { ConfigurationSetName: SES_CONFIGURATION_SET } }),
+  });
+}
 
 // ─── NixBot lead capture ──────────────────────────────────────────────────────
 // After two answers the chat widget asks for name + email (phone optional)

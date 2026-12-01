@@ -83,6 +83,10 @@ services:
       - SMTP_FROM=${SMTP_FROM:-}
       - SES_CONFIGURATION_SET=${SES_CONFIGURATION_SET:-}
       - CONTACT_EMAIL=${CONTACT_EMAIL:-sales@nixsoftech.in}
+      # Newsletter sign-ups are saved to monthly CSV files on the chat_logs
+      # volume (logs/newsletter) and emailed here on the 1st of each month.
+      # Empty = CONTACT_EMAIL. See server/newsletter.js.
+      - NEWSLETTER_REPORT_TO=${NEWSLETTER_REPORT_TO:-}
       # A value in .env overrides this — remove any UAT ALLOWED_ORIGINS there,
       # or the contact form and chat answer 403 on the production site.
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://nixsoftech.in}
