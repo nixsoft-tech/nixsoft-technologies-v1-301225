@@ -25,6 +25,18 @@ export function issueNumber(issue: BlogPost, posts: BlogPost[]): number {
   return oldestFirst.findIndex((p) => p.slug === issue.slug) + 1;
 }
 
+/**
+ * Short name of an issue for the breadcrumb (Home > Newsletter > December
+ * 2026): its title without the leading newsletter name. A title that doesn't
+ * start with the name is used as it is.
+ */
+export function issueLabel(issue: BlogPost): string {
+  const rest = issue.title.startsWith(NEWSLETTER_NAME)
+    ? issue.title.slice(NEWSLETTER_NAME.length).replace(/^[\s:–—-]+/, '').trim()
+    : '';
+  return rest || issue.title;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**

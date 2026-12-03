@@ -9,7 +9,7 @@ import { NEWSLETTER_FALLBACK_IMAGE, getBlogPostBySlug, getBlogPosts, peekBlogPos
 import { sanitizeHtml } from '../services/sanitize';
 import { lazyImages } from '../lib/articleHtml';
 import { absUrl, articleId, blogPostingNode } from '../lib/schema';
-import { NEWSLETTER_NAME, issueArticles, issueNumber, issueParts } from '../lib/newsletter';
+import { NEWSLETTER_NAME, issueArticles, issueLabel, issueNumber, issueParts } from '../lib/newsletter';
 import { PRODUCTS_DATA } from '../data/products';
 import type { BlogPost } from '../types';
 
@@ -77,7 +77,7 @@ const NewsletterIssue: React.FC = () => {
         keywords={`${NEWSLETTER_NAME}, DevOps newsletter, open-source security news`}
         breadcrumbs={[
           { name: 'Newsletter', path: '/newsletter' },
-          { name: issue.title, path },
+          { name: issueLabel(issue), path },
         ]}
         datePublished={issue.datePublished}
         dateModified={issue.dateModified}
