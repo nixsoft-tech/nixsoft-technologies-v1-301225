@@ -25,8 +25,8 @@ export const BLOG_SEO: Record<string, BlogSeo> = {
     description: 'Hidden costs and risks in application management, from licence fees and missed patches to downtime and shadow IT, with practical ways to fix each.',
   },
   'turbocharge-your-mysql-10-essential-tips-for-lightning-fast-performance': {
-    title: 'MySQL Performance Tuning: 10 Practical Tips',
-    description: 'Ten ways to speed up MySQL: InnoDB buffer pool and connection settings, better indexes, query optimisation, partitioning, replication and monitoring.',
+    title: 'MySQL Tuning: Indexes, Config and Queries',
+    description: 'Fix slow MySQL: tune InnoDB settings, add the right indexes, read EXPLAIN plans and cut query time, with 10 practical tips.',
   },
   'securing-postgresql-essential-tips-to-protect-your-database': {
     title: 'PostgreSQL Security: Best Practices Checklist',
@@ -45,8 +45,8 @@ export const BLOG_SEO: Record<string, BlogSeo> = {
     description: 'How to run IT service management with open-source tools: ITSM principles, popular tools, incident and problem management, workflow automation and KPIs.',
   },
   'open-source-tools-for-it-operations-monitoring-a-comprehensive-review': {
-    title: 'Open-Source IT Monitoring Tools Compared',
-    description: 'A review of open-source monitoring tools (Nagios, Zabbix, Prometheus and Grafana) for network, application, log and infrastructure monitoring.',
+    title: 'Nagios vs Zabbix vs Prometheus: Open-Source Tools',
+    description: 'Nagios vs Zabbix vs Prometheus and Grafana: open-source monitoring tools for networks, APM, logs and infrastructure compared.',
   },
   'how-automation-testing-enhances-software-quality-and-efficiency': {
     title: 'Automation Testing: Benefits & Best Practices',
@@ -69,8 +69,8 @@ export const BLOG_SEO: Record<string, BlogSeo> = {
     description: 'Why financial institutions adopt open source: popular FinTech tools, cost and flexibility benefits, security and compliance challenges, and future trends.',
   },
   'top-10-it-managed-services-support-and-solution-providers-in-mumbai': {
-    title: 'Top 10 Managed IT Service Providers in Mumbai',
-    description: 'Ten managed IT service companies in Mumbai, from TCS, Wipro and Infosys to specialist firms, with what to consider when choosing a provider.',
+    title: 'Top 10 Managed IT Providers in Mumbai',
+    description: 'Comparing 10 managed IT service providers in Mumbai: what each offers and how to choose the right fit for your business.',
   },
   'why-cloud-computing-services-are-essential-for-indian-startups': {
     title: 'Why Indian Startups Need Cloud Computing',
