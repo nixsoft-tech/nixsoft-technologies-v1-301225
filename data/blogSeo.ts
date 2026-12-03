@@ -88,4 +88,10 @@ export const BLOG_SEO: Record<string, BlogSeo> = {
     title: 'IT Managed Services Trends: AI, Security, Cloud',
     description: 'Trends shaping IT managed services: AI and machine learning, cybersecurity, hybrid cloud, RPA, DevOps and predictive analytics, and the challenges ahead.',
   },
+  // Newsletter issues (/newsletter/<slug>) use the same entries. The summary
+  // also shows on the issue's card on /newsletter and in its RSS feed.
+  'nixsoft-monthly-newsletter-december-2026': {
+    title: 'Nixsoft Monthly Newsletter – December 2026',
+    description: 'Explore Nixsoft’s December 2026 newsletter: PostgreSQL insights, MySQL database recovery, cybersecurity and DevOps news, and VulnGuard product highlights.',
+  },
 };
