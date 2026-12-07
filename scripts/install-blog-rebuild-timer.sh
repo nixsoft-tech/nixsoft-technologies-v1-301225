@@ -3,28 +3,29 @@
 # every 10 minutes, so new and edited WordPress posts reach the site without
 # a manual deploy.
 #
-# Run once on the server, from the repo checkout, as the deploy user
-# (ec2-user, not root; it asks for sudo to write the systemd units):
+# Run once on the server, from the repo checkout, the same way you deploy
+# (as root, or as a user with sudo):
 #   bash scripts/install-blog-rebuild-timer.sh
+#
+# The timer runs as the owner of the checkout, so it deploys as the same user
+# as a manual deploy (same git ownership, same IndexNow record).
 #
 # Check it:  systemctl list-timers nixsoft-blog-rebuild.timer
 # Logs:      journalctl -u nixsoft-blog-rebuild --since today
-# Pause it:  sudo systemctl disable --now nixsoft-blog-rebuild.timer
+# Pause it:  systemctl disable --now nixsoft-blog-rebuild.timer
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-RUN_AS="$(id -un)"
+RUN_AS="$(stat -c %U "$REPO")"
+SUDO=""
+[ "$(id -u)" = 0 ] || SUDO=sudo
 
-if [ "$RUN_AS" = root ]; then
-  echo "Run this as the deploy user (ec2-user), not as root." >&2
-  exit 1
-fi
-if ! docker info >/dev/null 2>&1; then
-  echo "$RUN_AS can't run docker without sudo, so the timer couldn't deploy. Fix that first." >&2
+if ! sudo -u "$RUN_AS" docker info >/dev/null 2>&1; then
+  echo "$RUN_AS (owner of $REPO) can't run docker, so the timer couldn't deploy. Fix that first." >&2
   exit 1
 fi
 
-sudo tee /etc/systemd/system/nixsoft-blog-rebuild.service >/dev/null <<EOF
+$SUDO tee /etc/systemd/system/nixsoft-blog-rebuild.service >/dev/null <<EOF
 [Unit]
 Description=Rebuild nixsoftech.in when WordPress posts change
 Wants=network-online.target
@@ -39,7 +40,7 @@ TimeoutStartSec=30min
 Nice=10
 EOF
 
-sudo tee /etc/systemd/system/nixsoft-blog-rebuild.timer >/dev/null <<EOF
+$SUDO tee /etc/systemd/system/nixsoft-blog-rebuild.timer >/dev/null <<EOF
 [Unit]
 Description=Check WordPress for post changes every 10 minutes
 
@@ -51,10 +52,10 @@ RandomizedDelaySec=30s
 WantedBy=timers.target
 EOF
 
-sudo systemctl daemon-reload
-sudo systemctl enable --now nixsoft-blog-rebuild.timer
+$SUDO systemctl daemon-reload
+$SUDO systemctl enable --now nixsoft-blog-rebuild.timer
 echo
 systemctl list-timers nixsoft-blog-rebuild.timer --no-pager
 echo
-echo "Installed. The first run rebuilds the website once and records the current posts;"
+echo "Installed; it runs as $RUN_AS. The first run rebuilds the website once and records the current posts;"
 echo "after that it rebuilds only when posts change. Logs: journalctl -u nixsoft-blog-rebuild --since today"
