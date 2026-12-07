@@ -32,6 +32,14 @@ done
 
 step() { printf '\n==> %s\n' "$*"; }
 
+# One deploy at a time: the blog rebuild timer (scripts/blog-rebuild-watch.sh)
+# also runs this script, so a manual deploy waits for it, and vice versa.
+exec 9>/tmp/nixsoft-deploy.lock
+if ! flock -n 9; then
+  echo "Another deploy is running (possibly the automatic blog rebuild); waiting for it to finish..."
+  flock 9
+fi
+
 step "Building: ${SERVICES[*]}"
 docker compose build "${SERVICES[@]}"
 
