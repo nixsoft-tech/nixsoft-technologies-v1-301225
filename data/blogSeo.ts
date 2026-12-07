@@ -88,6 +88,10 @@ export const BLOG_SEO: Record<string, BlogSeo> = {
     title: 'IT Managed Services Trends: AI, Security, Cloud',
     description: 'Trends shaping IT managed services: AI and machine learning, cybersecurity, hybrid cloud, RPA, DevOps and predictive analytics, and the challenges ahead.',
   },
+  'postgresql-19-repack-concurrently': {
+    title: 'PostgreSQL 19 REPACK (CONCURRENTLY): How to Use It',
+    description: 'How PostgreSQL 19 REPACK (CONCURRENTLY) removes table bloat without blocking traffic: locking, a pre-flight checklist, the MVCC caveat and a run plan.',
+  },
   // Newsletter issues (/newsletter/<slug>) use the same entries. The summary
   // also shows on the issue's card on /newsletter and in its RSS feed.
   'nixsoft-monthly-newsletter-december-2026': {
