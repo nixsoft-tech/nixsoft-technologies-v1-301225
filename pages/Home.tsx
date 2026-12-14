@@ -192,7 +192,6 @@ const Home: React.FC = () => {
               </div>
 
               <div className="pt-8 border-t border-slate-700/50 flex flex-wrap gap-6 text-slate-400 text-sm font-medium">
-                <span className="flex items-center"><ShieldCheck size={16} className="mr-2 text-nixGreen"/> ISO 27001</span>
                 <span className="flex items-center"><Server size={16} className="mr-2 text-nixGreen"/> 99.99% Uptime</span>
                 <span className="flex items-center"><Users size={16} className="mr-2 text-nixGreen"/> 50+ Enterprise Clients</span>
               </div>
