@@ -92,6 +92,10 @@ export const BLOG_SEO: Record<string, BlogSeo> = {
     title: 'PostgreSQL 19 REPACK (CONCURRENTLY): How to Use It',
     description: 'How PostgreSQL 19 REPACK (CONCURRENTLY) removes table bloat without blocking traffic: locking, a pre-flight checklist, the MVCC caveat and a run plan.',
   },
+  'the-scan-said-fail-then-what-safe-cis-remediation-for-linux-servers': {
+    title: 'Safe CIS Remediation for Linux After a Failed Scan',
+    description: 'What to do after a CIS Benchmark scan fails: triage, capture state, approve, roll out in waves with rollback, and keep evidence auditors accept.',
+  },
   // Newsletter issues (/newsletter/<slug>) use the same entries. The summary
   // also shows on the issue's card on /newsletter and in its RSS feed.
   'nixsoft-monthly-newsletter-december-2026': {
