@@ -10,7 +10,7 @@ import { StaticRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AppShell } from './App';
 
-export { mapWordPressPost, seedBlogCache } from './services/blogService';
+export { mapWordPressPost, seedBlogCache, rankMathSeo } from './services/blogService';
 /** Profile page that lists every blog post (needs the post list at prerender). */
 export const REVIEWER_PROFILE = `/team/${BLOG_REVIEWER_ID}`;
 import { SERVICE_CATEGORIES, getServicesByCategory } from './data/services';

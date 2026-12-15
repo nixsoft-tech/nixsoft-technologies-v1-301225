@@ -27,8 +27,10 @@
  * Posts in WordPress's "Newsletter" category are newsletter issues
  * (/newsletter/<slug>, lib/newsletter.ts); the rest are blog articles.
  * Blog posts come from the WordPress API at build time
- * (VITE_WORDPRESS_API_URL). If it is unreachable, blog pages are skipped and
- * fall back to the app shell; every other page must render or the build fails.
+ * (VITE_WORDPRESS_API_URL). If it is set but unreachable, the build fails
+ * (nginx 404s any /blog/<slug> without a prerendered page, so a build
+ * without them would take the blog down); every other page must render too.
+ * Search titles and descriptions set in Rank Math are applied (applyRankMath).
  * Posts published or edited after a build show their old (or no) static
  * page until the next build. The Dockerfile ADDs a snapshot of the posts
  * before building, so `docker compose up -d --build app` re-runs the build
@@ -48,7 +50,7 @@ const started = Date.now();
 const purify = createDOMPurify(new JSDOM('').window);
 globalThis.__nixSanitize = (html) => purify.sanitize(html);
 
-const { render, mapWordPressPost, seedBlogCache, staticRoutes, REVIEWER_PROFILE } = await import(
+const { render, mapWordPressPost, seedBlogCache, rankMathSeo, staticRoutes, REVIEWER_PROFILE } = await import(
   pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href
 );
 
@@ -65,15 +67,76 @@ fs.writeFileSync(path.join(dist, 'app.html'), template);
 let posts = null;
 const api = process.env.VITE_WORDPRESS_API_URL;
 if (api) {
+  let wpPosts;
   try {
     const res = await fetch(`${api}/posts?_embed&per_page=100`, { signal: AbortSignal.timeout(30000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    posts = (await res.json()).map(mapWordPressPost);
+    wpPosts = await res.json();
   } catch (err) {
-    console.warn(`prerender: WordPress API unreachable (${err.message}); blog pages fall back to the app shell`);
+    // Stop rather than build a site without blog pages: nginx returns 404
+    // for any /blog/<slug> that has no prerendered page, so every post would
+    // disappear. A failed build leaves the running site as it is.
+    console.error(`prerender: WordPress API unreachable (${err.message}); stopping the build so the live blog stays up`);
+    process.exit(1);
   }
+  posts = wpPosts.map(mapWordPressPost);
+  await applyRankMath(wpPosts, posts, api);
 } else {
   console.warn('prerender: VITE_WORDPRESS_API_URL not set; blog pages fall back to the app shell');
+}
+
+/**
+ * Search titles and descriptions set in Rank Math replace the post's
+ * data/blogSeo.ts entry or WordPress title and excerpt (rankMathSeo in
+ * services/blogService.ts decides what counts as set). They then flow into
+ * <title>, the meta description, og/twitter tags, the schema description,
+ * the /blog card and the RSS feed, like the blogSeo.ts values. Only the
+ * title and description are taken: the site writes its own schema and social
+ * tags, so Rank Math's would be duplicates (and they name blog.nixsoftech.in).
+ * If the endpoint is off or fails, the build goes on without it.
+ */
+async function applyRankMath(wpPosts, mapped, api) {
+  const wpRoot = api.replace(/\/wp\/v2\/?$/, '');
+  let siteName = '';
+  try {
+    siteName = (await (await fetch(`${wpRoot}/`, { signal: AbortSignal.timeout(15000) })).json()).name ?? '';
+  } catch {
+    // Without the site name, Rank Math's default "<title> - <site name>"
+    // can't be told apart from a custom title, so don't use Rank Math.
+    console.warn('prerender: WordPress site name unavailable; Rank Math titles skipped');
+    return;
+  }
+  const head = async (link) => {
+    const res = await fetch(`${wpRoot}/rankmath/v1/getHead?url=${encodeURIComponent(link)}`, {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.status === 404) throw Object.assign(new Error('endpoint off'), { off: true });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()).head ?? '';
+  };
+  try {
+    // A few at a time, to stay well under the WordPress host's rate limit.
+    const heads = [];
+    for (let i = 0; i < wpPosts.length; i += 4) {
+      heads.push(...(await Promise.all(wpPosts.slice(i, i + 4).map((p) => head(p.link)))));
+    }
+    // Applied only once every head has loaded, so a failure part-way leaves
+    // all posts on the fallback rather than a mix.
+    let titles = 0;
+    let descriptions = 0;
+    wpPosts.forEach((wpPost, i) => {
+      const seo = rankMathSeo(heads[i], wpPost, siteName);
+      if (seo.title) { mapped[i].seoTitle = seo.title; titles++; }
+      if (seo.description) { mapped[i].excerpt = seo.description; descriptions++; }
+    });
+    console.log(`prerender: Rank Math SEO for ${wpPosts.length} posts (${titles} custom titles, ${descriptions} custom descriptions)`);
+  } catch (err) {
+    console.warn(
+      err.off
+        ? 'prerender: Rank Math headless endpoint is off (Rank Math > General Settings > Others > Headless CMS Support); using blogSeo.ts and WordPress titles'
+        : `prerender: Rank Math head unavailable (${err.message}); using blogSeo.ts and WordPress titles`,
+    );
+  }
 }
 
 const SITE = 'https://nixsoftech.in';

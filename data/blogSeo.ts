@@ -13,6 +13,11 @@
  * ~60); summary 120-155 characters, says what the reader gets, no emoji,
  * matches the article's actual sections. A new post without an entry here
  * uses its WordPress title and excerpt, so add one when you publish.
+ *
+ * A title or description set on the post in Rank Math (WordPress) takes
+ * precedence over the entry here, at the next build (scripts/prerender.mjs,
+ * rankMathSeo in services/blogService.ts). Setting them in Rank Math needs
+ * no code change; the rebuild timer picks the change up within ~10 minutes.
  */
 export interface BlogSeo {
   title: string;
