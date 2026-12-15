@@ -65,6 +65,58 @@ const htmlToText = (html: string): string => {
     .trim();
 };
 
+/**
+ * The search title and description an editor set for a post in Rank Math
+ * (the WordPress SEO plugin), read from the head HTML its headless endpoint
+ * returns: /wp-json/rankmath/v1/getHead?url=<permalink>, enabled under
+ * Rank Math > General Settings > Others > Headless CMS Support. The build
+ * (scripts/prerender.mjs) calls it for each post.
+ *
+ * Rank Math fills in defaults when nothing is set: "<post title> - <site
+ * name>" and a description cut from the excerpt or, without one, from the
+ * start of the post (often the byline or an old intro hook). Those don't
+ * count, so a post without Rank Math values keeps its data/blogSeo.ts entry
+ * or its WordPress title and excerpt. A " - <site name>" ending is dropped
+ * from a custom title too, since the site adds its own " | Nixsoft".
+ * The headless head has no <title> (seen Dec 2026), so og:title, which
+ * Rank Math sets to the SEO title, stands in for it.
+ */
+export function rankMathSeo(
+  head: string,
+  wpPost: { title: { rendered: string }; excerpt: { rendered: string }; content: { rendered: string } },
+  siteName: string,
+): { title?: string; description?: string } {
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
+  // For comparing only: Rank Math writes ' where WordPress writes ’, and
+  // joins paragraphs with a space where htmlToText doesn't.
+  const key = (s: string) =>
+    s.replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, '').toLowerCase();
+  const meta = (attr: string, name: string) => {
+    const tag = head.match(new RegExp(`<meta\\b[^>]*\\b${attr}=["']${name}["'][^>]*>`, 'i'))?.[0];
+    return tag?.match(/\bcontent=(["'])([\s\S]*?)\1/i)?.[2];
+  };
+  const rawTitle = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? meta('property', 'og:title');
+  const rawDesc = meta('name', 'description');
+
+  const escaped = siteName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const suffix = new RegExp(`\\s*[-–—|·•»:]\\s*${escaped}$`, 'i');
+  const title = rawTitle && norm(htmlToText(rawTitle).replace(siteName ? suffix : /$^/, ''));
+  const description = rawDesc && norm(htmlToText(rawDesc));
+
+  const isDefaultTitle = (t: string) => key(t) === key(htmlToText(wpPost.title.rendered));
+  // Rank Math's default skips headings and starts at the first paragraph, so
+  // text found anywhere in the excerpt or post counts as the default (a
+  // custom description copied word for word from the post would too).
+  const isDefaultDesc = (d: string) => {
+    const k = key(d.replace(/\s*(…|\.\.\.)$/, ''));
+    return [wpPost.excerpt.rendered, wpPost.content.rendered].some((html) => key(htmlToText(html)).includes(k));
+  };
+  return {
+    ...(title && !isDefaultTitle(title) && { title }),
+    ...(description && !isDefaultDesc(description) && { description }),
+  };
+}
+
 // Shared with components/SEO.tsx (social descriptions); re-exported for callers here.
 import { summarize } from '../lib/summarize';
 export { summarize };
