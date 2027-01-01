@@ -131,4 +131,9 @@ export interface BlogPost {
   /** In WordPress's "Newsletter" category: a monthly newsletter issue, shown
    *  at /newsletter/<slug> instead of on the blog (lib/newsletter.ts). */
   newsletter?: boolean;
+  /** A newsletter issue tagged "custom-layout" in WordPress: its body is a
+   *  complete design (cover, sections, blog cards, closing), so the site shows
+   *  it as it is, without its own header, blog list, products and banner
+   *  (lib/newsletterLayout.ts). */
+  customLayout?: boolean;
 }

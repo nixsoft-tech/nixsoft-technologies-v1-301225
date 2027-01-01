@@ -106,3 +106,48 @@ a > code { color: inherit; }
   background: #0A4A8F;
   border-radius: 4px;
 }
+
+/* Custom-designed newsletter issues (components/CustomNewsletterIssue.tsx).
+   The design is styled inline by its author; these rules only add what inline
+   styles can't (states, small screens) and so need !important to win. */
+.nx-issue { overflow-wrap: break-word; }
+.nx-issue img { max-width: 100%; height: auto; }
+.nx-issue summary { min-height: 44px; display: flex; align-items: center; }
+.nx-issue summary:focus-visible,
+.nx-issue a:focus-visible,
+.nx-issue .nx-copy:focus-visible { outline: 3px solid #f97316; outline-offset: 2px; }
+.nx-issue .nx-copy-bar { display: flex; justify-content: flex-end; background: #0b1220; padding: 6px 8px 0; }
+.nx-issue .nx-copy {
+  min-height: 36px; padding: 6px 14px; border-radius: 8px; border: 1px solid #334155;
+  background: #1e293b; color: #e2e8f0; font: 600 14px/1.2 Inter, system-ui, sans-serif; cursor: pointer;
+}
+.nx-issue .nx-copy:hover { background: #334155; }
+.nx-issue .nx-copy[data-copied='true'] { background: #78b82a; border-color: #78b82a; color: #0b1220; }
+.nx-issue a[data-nx-zoom] { cursor: zoom-in; }
+/* Source links and the design's footer links: at least 24px tap targets. */
+.nx-issue .sources a, .nx-issue footer a { display: inline-block; padding-block: 4px; }
+/* Wrap long SQL lines instead of scrolling sideways; indentation is kept,
+   and Copy takes the text as written. */
+.nx-issue pre, .nx-issue pre code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }
+@media (max-width: 640px) {
+  .nx-issue pre { padding: 12px !important; font-size: 14px !important; }
+  /* Cards: less side padding so text keeps a readable width on small phones. */
+  .nx-issue .note, .nx-issue .step, .nx-issue .blog-card, .nx-issue .chart, .nx-issue .takeaway {
+    padding-left: 14px !important; padding-right: 14px !important;
+  }
+}
+
+/* On-page image viewer for newsletter screenshots. */
+.nx-lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 48px 12px 12px; border: 0; background: transparent; }
+.nx-lightbox[open] { display: flex; align-items: center; justify-content: center; }
+.nx-lightbox::backdrop { background: rgb(11 18 32 / 0.9); }
+.nx-lightbox-image { max-width: 100%; max-height: 100%; display: flex; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.nx-lightbox img { max-width: 100%; max-height: calc(100dvh - 60px); object-fit: contain; border-radius: 8px; background: #fff; }
+.nx-lightbox--full[open] { display: block; overflow: auto; }
+.nx-lightbox--full .nx-lightbox-image { max-width: none; max-height: none; cursor: zoom-out; }
+.nx-lightbox--full img { max-width: none; max-height: none; }
+.nx-lightbox-close {
+  position: fixed; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 9999px; background: #fff; color: #0b1220; cursor: pointer;
+}
+.nx-lightbox-close:focus-visible { outline: 3px solid #f97316; outline-offset: 2px; }
