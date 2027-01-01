@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { GA_MEASUREMENT_ID, ANALYTICS_HOSTS, GOOGLE_TAG_CONTAINER_ID } from '../constants';
+import { GA_MEASUREMENT_ID, ANALYTICS_HOSTS, GOOGLE_TAG_CONTAINER_ID, ADS_CONTACT_CONVERSION } from '../constants';
 
 declare global {
   interface Window {
@@ -57,6 +57,13 @@ export function trackEvent(name: string, params: Record<string, unknown> = {}): 
  */
 export function trackLead(formName: 'contact' | 'homepage_email' | 'newsletter_signup' | 'nixbot', params: Record<string, unknown> = {}): void {
   trackEvent('generate_lead', { form_name: formName, ...params });
+  // Google Ads "Contact" conversion. Sent here, after the server accepted the
+  // form, rather than on the Submit click as Google's snippet does, so failed
+  // or spam submissions and privacy requests are never counted. The page
+  // doesn't navigate away, so no event_callback is needed.
+  if (formName === 'contact') {
+    trackEvent('conversion', { send_to: ADS_CONTACT_CONVERSION, value: 1.0, currency: 'INR' });
+  }
 }
 
 let lastSentTitle = '';

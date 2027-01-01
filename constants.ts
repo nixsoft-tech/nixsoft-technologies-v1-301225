@@ -17,6 +17,9 @@ export const ANALYTICS_HOSTS = ['nixsoftech.in', 'www.nixsoftech.in'];
 // is ever added to this container, remove the gtag.js GA4 setup in
 // components/Analytics.tsx or page views will double.
 export const GOOGLE_TAG_CONTAINER_ID = 'GTM-56MBXXGK';
+// Google Ads conversion action "Contact": sent when the contact form is
+// accepted by the server (trackLead in components/Analytics.tsx).
+export const ADS_CONTACT_CONVERSION = 'AW-18669590788/So8wCPfw_tkdEISyrcZF';
 
 // Official social profiles: footer icons and the Organization schema's sameAs.
 /** JSON-LD @id of the Organization (components/Schema.tsx); page schema links to it. */
