@@ -1,6 +1,7 @@
 import { BlogPost } from '../types';
 import { BLOG_SEO } from '../data/blogSeo';
 import { TEAM, type TeamMember } from '../data/team';
+import { readingTime } from '../lib/readingTime';
 
 const WP_API_URL = import.meta.env.VITE_WORDPRESS_API_URL;
 
@@ -165,6 +166,14 @@ export function splitByline(html: string): { author?: TeamMember; content: strin
 /** WordPress category slug of the monthly newsletter issues. */
 export const NEWSLETTER_CATEGORY = 'newsletter';
 
+/**
+ * WordPress tag that marks a newsletter issue whose body is a complete custom
+ * design (a Custom HTML block: cover, sections, blog cards, closing). Tag an
+ * issue "Custom layout" (slug custom-layout) and the site shows the design as
+ * it is; untagged issues keep the standard layout. Ignored on blog posts.
+ */
+export const CUSTOM_LAYOUT_TAG = 'custom-layout';
+
 // A newsletter issue with no featured image uses the site's branded share
 // image (1200x630), not the stock photo blog posts fall back to.
 export const NEWSLETTER_FALLBACK_IMAGE = 'https://nixsoftech.in/og-image.png?v=2';
@@ -174,6 +183,8 @@ export const mapWordPressPost = (wpPost: any): BlogPost => {
   const { author, content } = splitByline(wpPost.content.rendered);
   const categories: any[] = wpPost._embedded?.['wp:term']?.[0] ?? [];
   const newsletter = categories.some((c) => c?.slug === NEWSLETTER_CATEGORY);
+  const tags: any[] = wpPost._embedded?.['wp:term']?.[1] ?? [];
+  const customLayout = newsletter && tags.some((t) => t?.slug === CUSTOM_LAYOUT_TAG);
   const media = wpPost._embedded?.['wp:featuredmedia']?.[0];
   return {
     id: wpPost.id.toString(),
@@ -194,13 +205,19 @@ export const mapWordPressPost = (wpPost: any): BlogPost => {
     dateModified: gmtToIso(wpPost.modified_gmt),
     category: newsletter ? 'Newsletter' : categories[0]?.name || 'Technology',
     ...(newsletter && { newsletter: true }),
+    ...(customLayout && { customLayout: true }),
     image: wpPost._embedded?.['wp:featuredmedia']?.[0]?.source_url || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1000',
     imageWidth: wpPost._embedded?.['wp:featuredmedia']?.[0]?.media_details?.width,
     imageHeight: wpPost._embedded?.['wp:featuredmedia']?.[0]?.media_details?.height,
     imageSrcSet: featuredSrcSet(wpPost._embedded?.['wp:featuredmedia']?.[0]),
     ...(newsletter && !media?.source_url && BRAND_IMAGE),
     wordCount: htmlToText(content).split(/\s+/).filter(Boolean).length,
-    readTime: `${Math.ceil(content.split(' ').length / 200)} min read`
+    // Newsletter issues count only readable words (lib/readingTime.ts). Blog
+    // posts keep the old count for now: it splits the raw HTML on spaces, so
+    // markup adds to it (most posts read 1-3 min long).
+    readTime: newsletter
+      ? readingTime(content, customLayout)
+      : `${Math.ceil(content.split(' ').length / 200)} min read`
   };
 };
 

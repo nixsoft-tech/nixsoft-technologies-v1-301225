@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, ChevronLeft, Clock } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButtons from '../components/ShareButtons';
 import NewsletterSignup from '../components/NewsletterSignup';
+import CustomNewsletterIssue from '../components/CustomNewsletterIssue';
 import NotFound from './NotFound';
 import { NEWSLETTER_FALLBACK_IMAGE, getBlogPostBySlug, getBlogPosts, peekBlogPost, peekBlogPosts } from '../services/blogService';
 import { sanitizeHtml } from '../services/sanitize';
@@ -20,6 +21,8 @@ const PROSE =
  * /newsletter/<slug>: one issue. The editor's intro, then the blog articles
  * published since the previous issue (added by the site), then the editor's
  * sections (empty ones are left out), then the products and a call to action.
+ * An issue tagged "custom-layout" in WordPress is a complete design of its
+ * own and is shown by components/CustomNewsletterIssue.tsx instead.
  */
 const NewsletterIssue: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -42,7 +45,7 @@ const NewsletterIssue: React.FC = () => {
   }, [slug]);
 
   const parts = useMemo(
-    () => (issue ? issueParts(lazyImages(sanitizeHtml(issue.content))) : { intro: '', sections: '' }),
+    () => (issue && !issue.customLayout ? issueParts(lazyImages(sanitizeHtml(issue.content))) : { intro: '', sections: '' }),
     [issue]
   );
 
@@ -92,6 +95,7 @@ const NewsletterIssue: React.FC = () => {
       />
       <link rel="alternate" type="application/rss+xml" title={NEWSLETTER_NAME} href="https://nixsoftech.in/newsletter/feed.xml" />
 
+      {issue.customLayout ? <CustomNewsletterIssue issue={issue} path={path} /> : (<>
       <header className="py-12 bg-slate-50 border-b border-slate-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link to="/newsletter" className="inline-flex items-center text-nixBlue hover:text-blue-700 font-semibold mb-8 group">
@@ -109,7 +113,8 @@ const NewsletterIssue: React.FC = () => {
         </div>
       </header>
 
-      <main className="py-12">
+      {/* Not <main>: the site layout's <main> holds the page. */}
+      <div className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0">
           {hasHero && (
             // The page's Largest Contentful Paint: high priority, and a
@@ -186,7 +191,8 @@ const NewsletterIssue: React.FC = () => {
             <ShareButtons url={absUrl(path)} title={issue.title} />
           </div>
         </div>
-      </main>
+      </div>
+      </>)}
     </div>
   );
 };

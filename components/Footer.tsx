@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
   return (
     <footer className="bg-nixDark text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 border-b border-slate-800 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8 border-b border-slate-800 pb-12">
           {/* Brand */}
           <div className="col-span-1 md:col-span-1">
             <div className="mb-4">

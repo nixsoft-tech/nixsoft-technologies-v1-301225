@@ -14,9 +14,11 @@ type Source = 'newsletter' | 'newsletter-issue' | 'blog';
  * (optional) company, with the same bot checks as the other forms (puzzle,
  * honeypot, rate limit). POST /api/newsletter saves it to the month's CSV on
  * the server (server/newsletter.js), which is emailed to sales@ on the 1st
- * of each month. `card` is the boxed version used inside an issue.
+ * of each month. `card` is the boxed version used inside an issue; `compact`
+ * (with card) leaves out the pitch, for a custom-designed issue whose own
+ * closing section already invites readers to subscribe.
  */
-const NewsletterSignup: React.FC<{ source: Source; card?: boolean }> = ({ source, card = false }) => {
+const NewsletterSignup: React.FC<{ source: Source; card?: boolean; compact?: boolean }> = ({ source, card = false, compact = false }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -58,13 +60,15 @@ const NewsletterSignup: React.FC<{ source: Source; card?: boolean }> = ({ source
 
   const body = (
     <div className={card ? '' : 'max-w-3xl mx-auto px-4 relative z-10'}>
-      <h2 id={`${id}-title`} className="text-3xl font-display font-bold text-white mb-3 text-center">
-        Get the {NEWSLETTER_NAME}
+      <h2 id={`${id}-title`} className={`${compact ? 'text-2xl mb-6' : 'text-3xl mb-3'} font-display font-bold text-white text-center`}>
+        {compact ? 'Subscribe to the newsletter' : <>Get the {NEWSLETTER_NAME}</>}
       </h2>
-      <p className="text-blue-100 mb-8 text-center">
-        Once a month: our new articles, a client story, product news and open-source updates. Sign up and we'll email
-        you each new issue.
-      </p>
+      {!compact && (
+        <p className="text-blue-100 mb-8 text-center">
+          Once a month: our new articles, a client story, product news and open-source updates. Sign up and we'll email
+          you each new issue.
+        </p>
+      )}
       {done ? (
         <p role="status" className="max-w-md mx-auto bg-white text-green-700 p-4 rounded-xl font-semibold text-center">
           Thank you for signing up! You'll hear from us when the next issue is out.
@@ -123,7 +127,7 @@ const NewsletterSignup: React.FC<{ source: Source; card?: boolean }> = ({ source
   );
 
   return card ? (
-    <section id="subscribe" className="mt-12 bg-nixBlue rounded-3xl p-8 md:p-10 scroll-mt-28">{body}</section>
+    <section id="subscribe" className={`mt-12 bg-nixBlue rounded-3xl ${compact ? 'p-6 sm:p-8' : 'p-8 md:p-10'} scroll-mt-28`}>{body}</section>
   ) : (
     <section id="subscribe" className="py-20 bg-nixBlue relative overflow-hidden scroll-mt-20">{body}</section>
   );
