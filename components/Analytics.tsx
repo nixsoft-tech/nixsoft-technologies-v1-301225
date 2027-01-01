@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { GA_MEASUREMENT_ID, ANALYTICS_HOSTS } from '../constants';
+import { GA_MEASUREMENT_ID, ANALYTICS_HOSTS, GOOGLE_TAG_CONTAINER_ID } from '../constants';
 
 declare global {
   interface Window {
@@ -30,6 +30,14 @@ if (enabled) {
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(script);
+
+  // The Google Ads container (constants.ts). Google's install snippet is this
+  // script plus the same dataLayer/gtag('js') setup as above, which it shares
+  // rather than repeating, so the page still has one gtag() and one dataLayer.
+  const adsTag = document.createElement('script');
+  adsTag.async = true;
+  adsTag.src = `https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_CONTAINER_ID}`;
+  document.head.appendChild(adsTag);
 }
 
 /**
