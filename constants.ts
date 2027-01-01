@@ -11,6 +11,12 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL ?? 'https://nixsoftech.in
 // UAT (new.nixsoftech.in) and localhost visits never reach the reports.
 export const GA_MEASUREMENT_ID = 'G-MMF22YW499';
 export const ANALYTICS_HOSTS = ['nixsoftech.in', 'www.nixsoftech.in'];
+// Google tag container for Google Ads (added 1 Jan 2027). As published it
+// holds only the Ads tag AW-18669590788 (conversions, remarketing, automatic
+// events), no GA4 tag, so GA4 page views are not counted twice. If a GA4 tag
+// is ever added to this container, remove the gtag.js GA4 setup in
+// components/Analytics.tsx or page views will double.
+export const GOOGLE_TAG_CONTAINER_ID = 'GTM-56MBXXGK';
 
 // Official social profiles: footer icons and the Organization schema's sameAs.
 /** JSON-LD @id of the Organization (components/Schema.tsx); page schema links to it. */
