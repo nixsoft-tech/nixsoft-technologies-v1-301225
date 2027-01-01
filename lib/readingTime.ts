@@ -2,7 +2,8 @@
  * Reading time from the words a reader actually reads: HTML comments, CSS,
  * scripts and all markup (tags and their attributes, inline styles included)
  * are left out, and so are <nav> and <footer> when `skipChrome` is set (a
- * custom newsletter design carries its own in-issue menu and footer).
+ * custom newsletter design carries its own in-issue menu and footer). Used for
+ * every post and newsletter issue (services/blogService.ts).
  * Works the same in the browser and in the build (no DOM needed).
  */
 export const WORDS_PER_MINUTE = 200;

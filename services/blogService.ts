@@ -212,12 +212,9 @@ export const mapWordPressPost = (wpPost: any): BlogPost => {
     imageSrcSet: featuredSrcSet(wpPost._embedded?.['wp:featuredmedia']?.[0]),
     ...(newsletter && !media?.source_url && BRAND_IMAGE),
     wordCount: htmlToText(content).split(/\s+/).filter(Boolean).length,
-    // Newsletter issues count only readable words (lib/readingTime.ts). Blog
-    // posts keep the old count for now: it splits the raw HTML on spaces, so
-    // markup adds to it (most posts read 1-3 min long).
-    readTime: newsletter
-      ? readingTime(content, customLayout)
-      : `${Math.ceil(content.split(' ').length / 200)} min read`
+    // Readable words only, 200 a minute (lib/readingTime.ts); a custom
+    // newsletter design's own menu and footer are left out.
+    readTime: readingTime(content, customLayout)
   };
 };
 
